@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>医学中文 · Consulta Médica</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Lora:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f7ff; --bg2:#e2eefc; --card:#fff; --card2:#f5f9ff;
+  --accent:#2979c8; --a2:#1a5fa0; --soft:#ddeeff;
+  --teal:#0d8a7a; --teal-l:#d6f5f1;
+  --rose:#c0394d; --rose-l:#fce8ec;
+  --amber:#b06a00; --amber-l:#fff3e0;
+  --ink:#1a2a3a; --ink2:#3a5068; --ink3:#6b88a0;
+  --bord:#ccdff5;
+  --sh:0 4px 20px rgba(40,90,160,.10);
+  --sh2:0 8px 36px rgba(40,90,160,.16);
+  --r:18px; --tr:.2s ease;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#1a5fa0,#2979c8 55%,#1ea99a);color:#fff;padding:24px 20px 18px;text-align:center;}
+.h-zh{font-family:'Noto Serif SC',serif;font-size:clamp(28px,6vw,44px);font-weight:700;letter-spacing:.06em;}
+.h-es{font-family:'Lora',serif;font-size:clamp(13px,2.5vw,17px);color:rgba(255,255,255,.78);letter-spacing:.1em;text-transform:uppercase;margin-top:4px;}
+.h-n{font-size:12px;color:rgba(255,255,255,.45);margin-top:5px;}
+
+/* AUDIO BANNER */
+#audioBanner{background:var(--amber-l);border-bottom:2px solid #f0c070;padding:10px 18px;text-align:center;font-size:15px;color:var(--amber);font-weight:700;cursor:pointer;display:none;}
+#audioBanner.show{display:block;}
+
+/* NAV */
+.nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 14px 0;justify-content:center;}
+.nbtn{display:flex;align-items:center;gap:6px;padding:10px 16px;border-radius:50px;border:2px solid var(--bord);background:var(--card);font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;color:var(--ink2);cursor:pointer;transition:all var(--tr);-webkit-tap-highlight-color:transparent;}
+.nbtn:hover{border-color:var(--accent);color:var(--accent);}
+.nbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* CATS + STATS */
+.cats{display:flex;flex-wrap:wrap;gap:7px;padding:10px 14px 0;justify-content:center;}
+.cbtn{padding:7px 14px;border-radius:50px;border:1.5px solid var(--bord);background:var(--card);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer;transition:all var(--tr);-webkit-tap-highlight-color:transparent;}
+.cbtn:hover{border-color:var(--accent);color:var(--accent);}
+.cbtn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.stats{display:flex;gap:14px;justify-content:center;padding:8px 14px 0;font-size:14px;color:var(--ink3);font-weight:600;}
+.stats b{font-size:16px;}
+
+/* SEARCH */
+.srch{padding:10px 14px 0;display:flex;justify-content:center;}
+.srch-inner{position:relative;width:100%;max-width:400px;}
+.srch-inner input{width:100%;padding:11px 16px 11px 42px;border:2px solid var(--bord);border-radius:50px;background:var(--card);font-family:'Nunito',sans-serif;font-size:16px;color:var(--ink);outline:none;-webkit-appearance:none;}
+.srch-inner input:focus{border-color:var(--accent);}
+.srch-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink3);pointer-events:none;}
+
+/* VIEWS — all hidden by default */
+.view{display:none;}
+.view.on{display:block;}
+
+/* ── GRID ── */
+#vGrid{display:none;}
+#vGrid.on{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;padding:14px 14px 40px;max-width:1100px;margin:0 auto;}
+.vc{background:var(--card);border-radius:var(--r);padding:20px 18px 16px;box-shadow:var(--sh);border:2px solid transparent;position:relative;overflow:hidden;animation:up .3s ease both;transition:transform var(--tr),box-shadow var(--tr);}
+.vc:hover{transform:translateY(-3px);box-shadow:var(--sh2);}
+.vc-top{position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--teal));opacity:0;transition:opacity var(--tr);}
+.vc:hover .vc-top{opacity:1;}
+.vc-cat{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px;font-weight:700;}
+.vc-zh{font-family:'Noto Serif SC',serif;font-size:36px;font-weight:700;color:var(--ink);line-height:1.2;margin-bottom:4px;}
+.vc-py{font-size:17px;color:var(--a2);font-weight:700;margin-bottom:6px;}
+.vc-es{font-size:19px;color:var(--ink2);font-weight:700;margin-bottom:10px;}
+.vc-ex{font-size:13px;color:var(--ink2);background:var(--bg2);border-radius:10px;padding:10px 12px;line-height:1.6;border-left:4px solid var(--accent);display:none;}
+.vc.open .vc-ex{display:block;}
+.ex-zh{font-family:'Noto Serif SC',serif;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:2px;}
+.ex-py{font-size:12px;color:var(--a2);font-weight:600;margin-bottom:2px;}
+.ex-es{font-size:13px;color:var(--ink2);margin-bottom:8px;}
+.ex-snd{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:50px;background:var(--soft);border:none;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;color:var(--a2);cursor:pointer;transition:all var(--tr);-webkit-tap-highlight-color:transparent;}
+.ex-snd:hover,.ex-snd:active{background:var(--accent);color:#fff;}
+.ex-snd-fc{display:inline-flex;align-items:center;gap:5px;padding:7px 16px;border-radius:50px;background:var(--soft);border:none;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--a2);cursor:pointer;transition:all var(--tr);margin-top:10px;-webkit-tap-highlight-color:transparent;}
+.ex-snd-fc:hover,.ex-snd-fc:active{background:var(--accent);color:#fff;}
+.vc-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
+.pbtn{display:flex;align-items:center;gap:5px;padding:8px 16px;border-radius:50px;background:var(--soft);border:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;color:var(--a2);cursor:pointer;transition:all var(--tr);-webkit-tap-highlight-color:transparent;}
+.pbtn:hover,.pbtn:active{background:var(--accent);color:#fff;}
+.xbtn{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--bord);background:var(--card2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:var(--ink3);transition:all var(--tr);-webkit-tap-highlight-color:transparent;}
+.xbtn:hover{background:var(--soft);border-color:var(--accent);color:var(--accent);}
+.vc.open .xbtn{transform:rotate(180deg);}
+
+/* ── FLASHCARD ── */
+#vFlash{max-width:600px;margin:0 auto;padding:16px 14px 40px;}
+.fp-row{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--ink2);margin-bottom:6px;}
+.fp-bar{height:7px;background:var(--bg2);border-radius:4px;overflow:hidden;margin-bottom:16px;}
+.fp-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--teal));transition:width .4s ease;}
+.fc{background:var(--card);border-radius:22px;min-height:340px;box-shadow:var(--sh2);padding:32px 24px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;border:2px solid var(--bord);cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;}
+.fc-cat{position:absolute;top:16px;left:20px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:700;}
+.fc-n{position:absolute;top:16px;right:20px;font-size:13px;color:var(--ink3);font-weight:700;}
+.fc-zh{font-family:'Noto Serif SC',serif;font-size:clamp(50px,10vw,70px);font-weight:700;color:var(--ink);line-height:1.1;}
+.fc-hint{font-size:14px;color:var(--ink3);margin-top:12px;}
+.fc-ans{width:100%;margin-top:14px;animation:fi .2s ease;}
+.fc-py{font-size:22px;color:var(--a2);font-weight:700;margin-bottom:6px;}
+.fc-es{font-size:26px;color:var(--ink);font-weight:700;margin-bottom:12px;}
+.fc-ex{font-size:13px;color:var(--ink2);background:var(--bg2);border-radius:10px;padding:10px 14px;line-height:1.6;border-left:4px solid var(--accent);text-align:left;}
+.fc-row{display:flex;justify-content:center;margin-top:14px;}
+.abtn{display:flex;align-items:center;gap:7px;padding:11px 26px;border-radius:50px;background:var(--accent);border:none;font-family:'Nunito',sans-serif;font-size:16px;font-weight:700;color:#fff;cursor:pointer;transition:all var(--tr);-webkit-tap-highlight-color:transparent;}
+.abtn:hover{background:var(--a2);}
+.sc-row{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap;}
+.sc-row.show{display:flex;}
+.scbtn{padding:10px 18px;border-radius:50px;border:2px solid;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all var(--tr);-webkit-tap-highlight-color:transparent;}
+.scbtn.h{border-color:var(--rose);color:var(--rose);background:var(--rose-l);}
+.scbtn.h:hover{background:var(--rose);color:#fff;}
+.scbtn.m{border-color:var(--amber);color:var(--amber);background:var(--amber-l);}
+.scbtn.m:hover{background:var(--amber);color:#fff;}
+.scbtn.e{border-color:var(--teal);color:var(--teal);background:var(--teal-l);}
+.scbtn.e:hover{background:var(--teal);color:#fff;}
+.fn-row{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap;}
+.fnbtn{display:flex;align-items:center;gap:5px;padding:10px 20px;border-radius:50px;border:2px solid var(--bord);background:var(--card);font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;color:var(--ink2);cursor:pointer;transition:all var(--tr);-webkit-tap-highlight-color:transparent;}
+.fnbtn:hover{border-color:var(--accent);color:var(--accent);}
+.fnbtn.p{background:var(--accent);border-color:var(--accent);color:#fff;}
+.fnbtn.p:hover{background:var(--a2);}
+
+/* ── QUIZ ── */
+#vQuiz{max-width:600px;margin:0 auto;padding:16px 14px 40px;}
+.qsbar{display:flex;justify-content:space-around;background:var(--card);border-radius:14px;padding:14px;box-shadow:var(--sh);margin-bottom:14px;}
+.qsi .n{font-size:26px;font-weight:700;text-align:center;}
+.qsi .l{font-size:11px;color:var(--ink3);font-weight:700;letter-spacing:.06em;text-align:center;}
+.qsi.c .n{color:var(--teal);}
+.qsi.w .n{color:var(--rose);}
+.qsi.t .n{color:var(--accent);}
+.qcard{background:var(--card);border-radius:22px;box-shadow:var(--sh2);padding:28px 22px 24px;border:2px solid var(--bord);}
+.q-zh{font-family:'Noto Serif SC',serif;font-size:clamp(44px,9vw,62px);font-weight:700;color:var(--ink);text-align:center;margin-bottom:5px;}
+.q-py{font-size:18px;color:var(--a2);font-weight:700;text-align:center;margin-bottom:20px;}
+.q-opts{display:flex;flex-direction:column;gap:9px;}
+.qopt{padding:14px 18px;border-radius:12px;border:2px solid var(--bord);background:var(--card2);font-family:'Nunito',sans-serif;font-size:17px;font-weight:700;cursor:pointer;color:var(--ink);text-align:left;width:100%;transition:all var(--tr);-webkit-tap-highlight-color:transparent;}
+.qopt:hover:not(:disabled){border-color:var(--accent);background:var(--soft);}
+.qopt.ok{background:var(--teal-l)!important;border-color:var(--teal)!important;color:var(--teal)!important;}
+.qopt.no{background:var(--rose-l)!important;border-color:var(--rose)!important;color:var(--rose)!important;}
+.qopt:disabled{cursor:default;}
+.q-fb{margin-top:14px;padding:12px 16px;border-radius:12px;font-size:16px;font-weight:700;text-align:center;}
+.q-fb.ok{background:var(--teal-l);color:var(--teal);}
+.q-fb.no{background:var(--rose-l);color:var(--rose);}
+.q-next{margin:12px auto 0;padding:12px 30px;border-radius:50px;background:var(--accent);border:none;font-family:'Nunito',sans-serif;font-size:16px;font-weight:700;color:#fff;cursor:pointer;display:block;-webkit-tap-highlight-color:transparent;}
+.q-next:hover{background:var(--a2);}
+
+/* ── FRASES ── */
+#vFrases{max-width:800px;margin:0 auto;padding:14px 14px 40px;}
+.fs-sec{margin-bottom:24px;}
+.fs-tit{font-family:'Lora',serif;font-size:17px;font-weight:700;color:var(--a2);margin-bottom:10px;padding-bottom:7px;border-bottom:2px solid var(--soft);}
+.fcard{background:var(--card);border-radius:14px;padding:16px 18px;margin-bottom:9px;box-shadow:var(--sh);border-left:4px solid var(--accent);animation:up .3s ease both;}
+.f-zh{font-family:'Noto Serif SC',serif;font-size:21px;font-weight:700;color:var(--ink);margin-bottom:4px;line-height:1.4;}
+.f-py{font-size:13px;color:var(--a2);font-weight:600;margin-bottom:4px;}
+.f-es{font-size:15px;color:var(--ink2);font-weight:600;margin-bottom:8px;}
+.fpbtn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:50px;background:var(--soft);border:none;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--a2);cursor:pointer;transition:all var(--tr);-webkit-tap-highlight-color:transparent;}
+.fpbtn:hover,.fpbtn:active{background:var(--accent);color:#fff;}
+
+/* FAB */
+.fab{position:fixed;bottom:24px;right:16px;width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity var(--tr);z-index:99;box-shadow:0 4px 16px rgba(41,121,200,.35);}
+.fab.on{opacity:1;pointer-events:auto;}
+
+.empty{text-align:center;padding:50px 20px;color:var(--ink3);font-size:17px;}
+
+@keyframes up{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fi{from{opacity:0;}to{opacity:1;}}
+@media(max-width:480px){
+  #vGrid.on{grid-template-columns:1fr;padding:10px 10px 40px;}
+  .vc-zh{font-size:32px;}
+}
+</style>
+</head>
+<body>
+
+<div id="audioBanner">🔊 Toca aquí para activar el audio</div>
+
+<header>
+  <div class="h-zh">医学中文</div>
+  <div class="h-es">Vocabulario de Consulta Médica</div>
+  <div class="h-n" id="hN"></div>
+  <button onclick="descargar()" style="margin-top:10px;padding:9px 22px;border-radius:50px;border:2px solid rgba(255,255,255,0.6);background:transparent;color:#fff;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;">
+    ⬇️ Descargar app
+  </button>
+</header>
+
+<!-- NAV BUTTONS -->
+<div class="nav">
+  <button class="nbtn on" id="nGrid">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Fichas
+  </button>
+  <button class="nbtn" id="nFlash">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    Tarjetas
+  </button>
+  <button class="nbtn" id="nQuiz">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    Quiz
+  </button>
+  <button class="nbtn" id="nFrases">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Frases
+  </button>
+</div>
+
+<!-- SEARCH + CATS + STATS (hidden in frases mode) -->
+<div id="filterZone">
+  <div class="srch">
+    <div class="srch-inner">
+      <svg class="srch-ico" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="srchIn" type="text" placeholder="Buscar chino, pinyin o español…">
+    </div>
+  </div>
+  <div class="cats" id="catBar"></div>
+  <div class="stats">
+    Mostrando <b id="stN" style="color:var(--accent)">0</b>&nbsp;términos &nbsp;
+    ✅ <b id="stE" style="color:var(--teal)">0</b> &nbsp;
+    😓 <b id="stH" style="color:var(--rose)">0</b>
+  </div>
+</div>
+
+<!-- GRID -->
+<div id="vGrid" class="on"></div>
+
+<!-- FLASHCARD -->
+<div id="vFlash" class="view">
+  <div class="fp-row"><span id="fpLbl">1 / 1</span><span id="fpPct">0%</span></div>
+  <div class="fp-bar"><div class="fp-fill" id="fpFill" style="width:0%"></div></div>
+  <div class="fc" id="fcCard">
+    <div class="fc-cat" id="fcCat"></div>
+    <div class="fc-n" id="fcN"></div>
+    <div class="fc-zh" id="fcZh"></div>
+    <div class="fc-hint" id="fcHint">👆 Toca para ver la respuesta</div>
+    <div class="fc-ans" id="fcAns" style="display:none">
+      <div class="fc-py" id="fcPy"></div>
+      <div class="fc-es" id="fcEs"></div>
+      <div class="fc-ex" id="fcEx"></div>
+      <button class="ex-snd-fc" id="fcExSnd">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        Escuchar frase de ejemplo
+      </button>
+    </div>
+  </div>
+  <div class="fc-row">
+    <button class="abtn" id="fcSnd">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      Escuchar
+    </button>
+  </div>
+  <div class="sc-row" id="scRow" style="display:none">
+    <button class="scbtn h" id="scH">😓 Difícil</button>
+    <button class="scbtn m" id="scM">🤔 Regular</button>
+    <button class="scbtn e" id="scE">✅ Fácil</button>
+  </div>
+  <div class="fn-row">
+    <button class="fnbtn" id="fcPrv">← Anterior</button>
+    <button class="fnbtn" id="fcShu">🔀 Mezclar</button>
+    <button class="fnbtn p" id="fcNxt">Siguiente →</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="vQuiz" class="view">
+  <div class="qsbar">
+    <div class="qsi c"><div class="n" id="qC">0</div><div class="l">✓ BIEN</div></div>
+    <div class="qsi t"><div class="n" id="qT">0</div><div class="l">TOTAL</div></div>
+    <div class="qsi w"><div class="n" id="qW">0</div><div class="l">✗ MAL</div></div>
+  </div>
+  <div class="qcard">
+    <div class="q-zh" id="qZh"></div>
+    <div class="q-py" id="qPy"></div>
+    <div class="q-opts" id="qOpts"></div>
+    <div class="q-fb" id="qFb" style="display:none"></div>
+    <button class="q-next" id="qNxt" style="display:none">Siguiente →</button>
+  </div>
+</div>
+
+<!-- FRASES -->
+<div id="vFrases" class="view"></div>
+
+<button class="fab" id="fab">↑</button>
+
+<script>
+/* =============================================
+   DATA
+============================================= */
+const VOCAB = [
+  {zh:"听诊器",py:"tīng zhěn qì",es:"estetoscopio",cat:"Diagnóstico",ex:"医生用听诊器检查我的心脏。\nYīshēng yòng tīng zhěn qì jiǎnchá wǒ de xīnzàng.\nEl médico usa el estetoscopio para examinar mi corazón."},
+  {zh:"体温计",py:"tǐ wēn jì",es:"termómetro",cat:"Diagnóstico",ex:"请把体温计放在腋下。\nQǐng bǎ tǐwēnjì fàng zài yèxià.\nPor favor coloca el termómetro en la axila."},
+  {zh:"血压计",py:"xuè yā jì",es:"tensiómetro",cat:"Diagnóstico",ex:"你的血压有点高。\nNǐ de xuèyā yǒudiǎn gāo.\nTu tensión arterial está un poco alta."},
+  {zh:"血氧仪",py:"xuè yǎng yí",es:"oxímetro",cat:"Diagnóstico",ex:"血氧仪显示血氧饱和度正常。\nXuèyǎng yí xiǎnshì xuèyǎng bǎohédù zhèngcháng.\nEl oxímetro muestra saturación de oxígeno normal."},
+  {zh:"手电筒",py:"shǒu diàn tǒng",es:"linterna médica",cat:"Diagnóstico",ex:"医生用手电筒检查我的喉咙。\nYīshēng yòng shǒudiàntǒng jiǎnchá wǒ de hóulóng.\nEl médico usa la linterna para examinar la garganta."},
+  {zh:"压舌板",py:"yā shé bǎn",es:"depresor lingual",cat:"Diagnóstico",ex:"请张嘴，我用压舌板检查一下。\nQǐng zhāng zuǐ, wǒ yòng yāshébǎn jiǎnchá yīxià.\nAbra la boca, usaré el depresor lingual."},
+  {zh:"听力测试仪",py:"tīng lì cè shì yí",es:"audiómetro",cat:"Diagnóstico",ex:"听力测试仪可以检测听力损失。\nTīnglì cèshì yí kěyǐ jiǎncè tīnglì sǔnshī.\nEl audiómetro detecta la pérdida auditiva."},
+  {zh:"血糖仪",py:"xuè táng yí",es:"glucómetro",cat:"Diagnóstico",ex:"糖尿病患者每天用血糖仪测血糖。\nTángniàobìng huànzhě měitiān yòng xuètáng yí cè xuètáng.\nLos diabéticos miden el azúcar en sangre cada día."},
+  {zh:"体重秤",py:"tǐ zhòng chèng",es:"báscula",cat:"Medición",ex:"请站上体重秤量一下体重。\nQǐng zhàn shàng tǐzhòng chèng liáng yīxià tǐzhòng.\nPor favor súbase a la báscula para pesarse."},
+  {zh:"身高测量仪",py:"shēn gāo cè liáng yí",es:"tallímetro",cat:"Medición",ex:"身高测量仪显示你身高是一米七。\nShēngāo cèliáng yí xiǎnshì nǐ shēngāo shì yī mǐ qī.\nEl tallímetro indica que mides 1,70 m."},
+  {zh:"心电图机",py:"xīn diàn tú jī",es:"electrocardiógrafo",cat:"Equipos",ex:"我们需要做一个心电图。\nWǒmen xūyào zuò yīgè xīndiàntú.\nNecesitamos hacer un electrocardiograma."},
+  {zh:"超声波仪",py:"chāo shēng bō yí",es:"ecógrafo",cat:"Equipos",ex:"超声波仪可以检查腹部器官。\nChāoshēngbō yí kěyǐ jiǎnchá fùbù qìguān.\nEl ecógrafo examina los órganos abdominales."},
+  {zh:"X光机",py:"X guāng jī",es:"máquina de rayos X",cat:"Equipos",ex:"我们需要拍一张X光片。\nWǒmen xūyào pāi yī zhāng X guāng piàn.\nNecesitamos hacer una radiografía."},
+  {zh:"监护仪",py:"jiān hù yí",es:"monitor de signos vitales",cat:"Equipos",ex:"监护仪持续监测心率和血压。\nJiānhù yí chíxù jiāncè xīnlǜ hé xuèyā.\nEl monitor vigila la frecuencia cardíaca y la presión."},
+  {zh:"注射器",py:"zhù shè qì",es:"jeringa",cat:"Inyección",ex:"护士用注射器抽血。\nHùshi yòng zhùshèqì chōu xuè.\nLa enfermera usa la jeringa para extraer sangre."},
+  {zh:"针头",py:"zhēn tóu",es:"aguja",cat:"Inyección",ex:"这个针头很细，不太疼。\nZhège zhēntóu hěn xì, bù tài téng.\nEsta aguja es muy fina, no duele mucho."},
+  {zh:"输液针",py:"shū yè zhēn",es:"palomita de suero",cat:"Inyección",ex:"你需要打点滴，我给你插输液针。\nNǐ xūyào dǎ diǎndī, wǒ gěi nǐ chā shūyèzhēn.\nNecesitas suero IV, te voy a colocar la palomita."},
+  {zh:"采血管",py:"cǎi xuè guǎn",es:"tubo de extracción de sangre",cat:"Inyección",ex:"这次抽血需要三管采血管。\nZhè cì chōu xuè xūyào sān guǎn cǎi xuèguǎn.\nNecesitamos tres tubos para la extracción."},
+  {zh:"止血带",py:"zhǐ xuè dài",es:"torniquete",cat:"Inyección",ex:"我先给你扎止血带，再找静脉。\nWǒ xiān gěi nǐ zhā zhǐ xuèdài, zài zhǎo jìngmài.\nPrimero te coloco el torniquete, luego busco la vena."},
+  {zh:"酒精棉",py:"jiǔ jīng mián",es:"algodón con alcohol",cat:"Curas",ex:"用酒精棉消毒皮肤。\nYòng jiǔjīngmián xiāodú pífū.\nDesinfecta la piel con algodón con alcohol."},
+  {zh:"棉球",py:"mián qiú",es:"bola de algodón",cat:"Curas",ex:"抽血后用棉球按压。\nChōu xuè hòu yòng mián qiú ànyā.\nPresiona con la bola de algodón tras la extracción."},
+  {zh:"医用胶带",py:"yī yòng jiāo dài",es:"esparadrapo",cat:"Curas",ex:"用医用胶带固定纱布。\nYòng yīyòng jiāodài gùdìng shābù.\nFija la gasa con esparadrapo."},
+  {zh:"纱布",py:"shā bù",es:"gasa",cat:"Curas",ex:"用纱布覆盖伤口。\nYòng shābù fùgài shāngkǒu.\nCubre la herida con gasa."},
+  {zh:"绷带",py:"bēng dài",es:"venda",cat:"Curas",ex:"医生用绷带包扎了我的手腕。\nYīshēng yòng bēngdài bāo zhā le wǒ de shǒuwàn.\nEl médico vendó mi muñeca."},
+  {zh:"创可贴",py:"chuàng kě tiē",es:"tirita",cat:"Curas",ex:"小伤口贴一个创可贴就好了。\nXiǎo shāngkǒu tiē yīgè chuàngkětiē jiù hǎo le.\nPara una herida pequeña basta con una tirita."},
+  {zh:"消毒液",py:"xiāo dú yè",es:"desinfectante",cat:"Desinfección",ex:"用消毒液清洗伤口。\nYòng xiāodú yè qīngxǐ shāngkǒu.\nLimpia la herida con desinfectante."},
+  {zh:"碘伏",py:"diǎn fú",es:"povidona yodada",cat:"Desinfección",ex:"碘伏用来消毒皮肤伤口。\nDiǎnfú yòng lái xiāodú pífū shāngkǒu.\nLa povidona yodada desinfecta heridas cutáneas."},
+  {zh:"消毒喷雾",py:"xiāo dú pēn wù",es:"spray desinfectante",cat:"Desinfección",ex:"消毒喷雾可以快速消毒表面。\nXiāodú pēnwù kěyǐ kuàisù xiāodú biǎomiàn.\nEl spray desinfectante limpia superficies rápidamente."},
+  {zh:"医用手套",py:"yī yòng shǒu tào",es:"guantes médicos",cat:"Desinfección",ex:"医生检查前会戴医用手套。\nYīshēng jiǎnchá qián huì dài yīyòng shǒutào.\nEl médico se pone guantes antes de examinar."},
+  {zh:"口罩",py:"kǒu zhào",es:"mascarilla",cat:"Desinfección",ex:"请戴好口罩再进入诊室。\nQǐng dài hǎo kǒuzhào zài jìnrù zhěnshì.\nLleva la mascarilla antes de entrar al consultorio."},
+  {zh:"诊床",py:"zhěn chuáng",es:"camilla",cat:"Mobiliario",ex:"请躺在诊床上，我来检查。\nQǐng tǎng zài zhěnchuáng shàng, wǒ lái jiǎnchá.\nPor favor túmbese en la camilla."},
+  {zh:"屏风",py:"píng fēng",es:"biombo",cat:"Mobiliario",ex:"诊室里有屏风保护隐私。\nZhěnshì lǐ yǒu píngfēng bǎohù yǐnsī.\nEl biombo protege la intimidad en el consultorio."},
+  {zh:"医疗推车",py:"yī liáo tuī chē",es:"carro médico",cat:"Mobiliario",ex:"护士推来医疗推车准备换药。\nHùshi tuī lái yīliáo tuīchē zhǔnbèi huànyào.\nLa enfermera trajo el carro para preparar la cura."},
+  {zh:"轮椅",py:"lún yǐ",es:"silla de ruedas",cat:"Mobiliario",ex:"请用轮椅把患者送到放射科。\nQǐng yòng lúnyǐ bǎ huànzhě sòng dào fàngshèkē.\nLleve al paciente en silla de ruedas a radiología."},
+  {zh:"医生椅",py:"yī shēng yǐ",es:"silla del médico",cat:"Mobiliario",ex:"医生坐在医生椅上查看病历。\nYīshēng zuò zài yīshēng yǐ shàng chákan bìnglì.\nEl médico está sentado revisando el historial."},
+  {zh:"病历本",py:"bìng lì běn",es:"historial clínico",cat:"Documentación",ex:"你有没有带病历本？\nNǐ yǒu méiyǒu dài bìnglìběn?\n¿Has traído tu historial clínico?"},
+  {zh:"挂号",py:"guà hào",es:"registro en consulta",cat:"Consulta",ex:"我需要先挂号再看病。\nWǒ xūyào xiān guà hào zài kàn bìng.\nNecesito registrarme antes de ver al médico."},
+  {zh:"就诊",py:"jiù zhěn",es:"consulta médica",cat:"Consulta",ex:"今天来就诊的患者很多。\nJīntiān lái jiùzhěn de huànzhě hěn duō.\nHoy hay muchos pacientes en consulta."},
+  {zh:"处方",py:"chǔ fāng",es:"receta médica",cat:"Documentación",ex:"医生给我开了一张处方。\nYīshēng gěi wǒ kāi le yī zhāng chǔfāng.\nEl médico me dio una receta."},
+  {zh:"化验单",py:"huà yàn dān",es:"volante de análisis",cat:"Documentación",ex:"请把化验单拿去检验科。\nQǐng bǎ huàyàndān ná qù jiànyànkē.\nLleva el volante al laboratorio."},
+  {zh:"诊断书",py:"zhěn duàn shū",es:"informe médico",cat:"Documentación",ex:"你需要诊断书才能请病假。\nNǐ xūyào zhěnduànshū cái néng qǐng bìngjià.\nNecesitas el informe médico para la baja laboral."},
+  {zh:"体检",py:"tǐ jiǎn",es:"chequeo médico",cat:"Consulta",ex:"每年做一次体检很重要。\nMěi nián zuò yīcì tǐjiǎn hěn zhòngyào.\nEs importante hacerse un chequeo médico cada año."},
+  {zh:"症状",py:"zhèng zhuàng",es:"síntoma",cat:"Consulta",ex:"你有什么症状？\nNǐ yǒu shénme zhèngzhuàng?\n¿Qué síntomas tienes?"},
+  {zh:"发烧",py:"fā shāo",es:"fiebre",cat:"Síntomas",ex:"我发烧三十八度。\nWǒ fāshāo sānshíbā dù.\nTengo 38 grados de fiebre."},
+  {zh:"疼痛",py:"téng tòng",es:"dolor",cat:"Síntomas",ex:"你哪里疼痛？\nNǐ nǎlǐ téngtòng?\n¿Dónde te duele?"},
+  {zh:"头痛",py:"tóu tòng",es:"dolor de cabeza",cat:"Síntomas",ex:"我头痛了两天了。\nWǒ tóutòng le liǎng tiān le.\nLlevo dos días con dolor de cabeza."},
+  {zh:"恶心",py:"è xīn",es:"náusea",cat:"Síntomas",ex:"我感到恶心，想吐。\nWǒ gǎndào ěxīn, xiǎng tù.\nSiento náuseas y ganas de vomitar."},
+  {zh:"过敏",py:"guò mǐn",es:"alergia",cat:"Consulta",ex:"你对什么药物过敏吗？\nNǐ duì shénme yàowù guòmǐn ma?\n¿Eres alérgico a algún medicamento?"},
+  {zh:"药物",py:"yào wù",es:"medicamento",cat:"Tratamiento",ex:"这种药物一天服用三次。\nZhè zhǒng yàowù yītiān fúyòng sān cì.\nEste medicamento se toma tres veces al día."},
+  {zh:"输液",py:"shū yè",es:"suero intravenoso",cat:"Tratamiento",ex:"医生说我需要输液两天。\nYīshēng shuō wǒ xūyào shūyè liǎng tiān.\nEl médico dice que necesito suero intravenoso dos días."},
+  {zh:"手术",py:"shǒu shù",es:"cirugía",cat:"Tratamiento",ex:"医生建议我做手术。\nYīshēng jiànyì wǒ zuò shǒushù.\nEl médico me recomienda operarme."},
+  {zh:"住院",py:"zhù yuàn",es:"ingreso hospitalario",cat:"Tratamiento",ex:"你需要住院观察几天。\nNǐ xūyào zhùyuàn guānchá jǐ tiān.\nNecesitas ingresar al hospital para observación."},
+  {zh:"急诊",py:"jí zhěn",es:"urgencias",cat:"Consulta",ex:"请去急诊，情况很紧急。\nQǐng qù jízhěn, qíngkuàng hěn jǐnjí.\nPor favor ve a urgencias, es una situación grave."},
+  {zh:"血型",py:"xuè xíng",es:"grupo sanguíneo",cat:"Consulta",ex:"你知道自己的血型吗？\nNǐ zhīdào zìjǐ de xuèxíng ma?\n¿Sabes cuál es tu grupo sanguíneo?"},
+  {zh:"片剂",py:"piàn jì",es:"comprimido",cat:"Formas farmacéuticas",ex:"这种药是片剂，饭后服用。\nZhè zhǒng yào shì piànjì, fàn hòu fúyòng.\nEste medicamento es en comprimidos, tómelos después de comer."},
+  {zh:"胶囊",py:"jiāo náng",es:"cápsula",cat:"Formas farmacéuticas",ex:"这些胶囊每天早上吃一粒。\nZhèxiē jiāonáng měitiān zǎoshang chī yī lì.\nEstas cápsulas, toma una cada mañana."},
+  {zh:"糖衣片",py:"táng yī piàn",es:"comprimido recubierto",cat:"Formas farmacéuticas",ex:"糖衣片不能掰开服用。\nTángyīpiàn bù néng bāi kāi fúyòng.\nLos comprimidos recubiertos no deben partirse."},
+  {zh:"口服液",py:"kǒu fú yè",es:"solución oral",cat:"Formas farmacéuticas",ex:"这瓶口服液每次喝十毫升。\nZhè píng kǒufúyè měi cì hē shí háoshēng.\nBeba 10 ml de esta solución oral cada vez."},
+  {zh:"滴剂",py:"dī jì",es:"gotas",cat:"Formas farmacéuticas",ex:"眼药水每天滴两次，每次两滴。\nYǎn yàoshuǐ měitiān dī liǎng cì, měi cì liǎng dī.\nLas gotas, dos veces al día, dos gotas cada vez."},
+  {zh:"滴眼液",py:"dī yǎn yè",es:"colirio",cat:"Formas farmacéuticas",ex:"使用滴眼液之前要洗手。\nShǐyòng dīyǎnyè zhīqián yào xǐ shǒu.\nLávese las manos antes de usar el colirio."},
+  {zh:"滴鼻液",py:"dī bí yè",es:"gotas nasales",cat:"Formas farmacéuticas",ex:"这种滴鼻液可以缓解鼻塞。\nZhè zhǒng dībíyè kěyǐ huǎnjiě bísè.\nEstas gotas nasales alivian la congestión."},
+  {zh:"滴耳液",py:"dī ěr yè",es:"gotas óticas",cat:"Formas farmacéuticas",ex:"滴耳液使用前要温一温。\nDīěryè shǐyòng qián yào wēn yī wēn.\nCalienta un poco las gotas óticas antes de usarlas."},
+  {zh:"乳膏",py:"rǔ gāo",es:"crema",cat:"Formas farmacéuticas",ex:"把乳膏薄薄地涂在患处。\nBǎ rǔgāo báo báo de tú zài huànchù.\nAplica la crema en capa fina sobre la zona afectada."},
+  {zh:"软膏",py:"ruǎn gāo",es:"pomada",cat:"Formas farmacéuticas",ex:"这种软膏用于治疗皮肤感染。\nZhè zhǒng ruǎngāo yòngyú zhìliáo pífū gǎnrǎn.\nEsta pomada trata infecciones cutáneas."},
+  {zh:"凝胶",py:"níng jiāo",es:"gel",cat:"Formas farmacéuticas",ex:"消炎凝胶直接涂在肿胀处。\nXiāoyán níngjiāo zhíjiē tú zài zhǒngzhàngchù.\nAplica el gel antiinflamatorio sobre la zona inflamada."},
+  {zh:"贴剂",py:"tiē jì",es:"parche transdérmico",cat:"Formas farmacéuticas",ex:"止痛贴剂可以贴在疼痛部位。\nZhǐtòng tiējì kěyǐ tiē zài téngtòng bùwèi.\nEl parche analgésico se coloca en la zona dolorida."},
+  {zh:"栓剂",py:"shuān jì",es:"supositorio",cat:"Formas farmacéuticas",ex:"这种退烧药有栓剂和片剂两种。\nZhè zhǒng tuìshāoyào yǒu shuānjì hé piànjì liǎng zhǒng.\nEste antitérmico existe en supositorio y en comprimido."},
+  {zh:"喷雾剂",py:"pēn wù jì",es:"spray medicinal",cat:"Formas farmacéuticas",ex:"哮喘患者随时携带喷雾剂。\nXiāochuǎn huànzhě suíshí xiédài pēnwùjì.\nLos asmáticos deben llevar el spray consigo."},
+  {zh:"吸入剂",py:"xī rù jì",es:"inhalador",cat:"Formas farmacéuticas",ex:"使用吸入剂时要深吸气。\nShǐyòng xīrùjì shí yào shēn xīqì.\nAl usar el inhalador hay que inspirar profundamente."},
+  {zh:"注射液",py:"zhù shè yè",es:"solución inyectable",cat:"Formas farmacéuticas",ex:"这种抗生素只有注射液剂型。\nZhè zhǒng kàngshēngsù zhǐyǒu zhùshèyè jìxíng.\nEste antibiótico solo existe en solución inyectable."},
+  {zh:"粉剂",py:"fěn jì",es:"polvo medicinal",cat:"Formas farmacéuticas",ex:"将粉剂溶于水后服用。\nJiāng fěnjì róng yú shuǐ hòu fúyòng.\nDisuelve el polvo en agua antes de tomarlo."},
+  {zh:"糖浆",py:"táng jiāng",es:"jarabe",cat:"Formas farmacéuticas",ex:"儿童止咳糖浆每次五毫升。\nÉrtóng zhǐké tángjiāng měi cì wǔ háoshēng.\nJarabe infantil para la tos, 5 ml por dosis."},
+  {zh:"含片",py:"hán piàn",es:"comprimido para chupar",cat:"Formas farmacéuticas",ex:"这种含片对喉咙痛有效。\nZhè zhǒng hánpiàn duì hóulóngtòng yǒuxiào.\nEste comprimido para chupar alivia el dolor de garganta."},
+  {zh:"舌下片",py:"shé xià piàn",es:"comprimido sublingual",cat:"Formas farmacéuticas",ex:"舌下片放在舌头下面溶化。\nShéxiàpiàn fàng zài shétou xiàmiàn rónghuà.\nEl comprimido sublingual se disuelve bajo la lengua."},
+  {zh:"缓释片",py:"huǎn shì piàn",es:"liberación prolongada",cat:"Formas farmacéuticas",ex:"缓释片不能压碎服用。\nHuǎnshìpiàn bù néng yāsuì fúyòng.\nLos comprimidos de liberación prolongada no deben triturarse."},
+];
+
+const FRASES = [
+  { tit:"🏥 En recepción / Registro", items:[
+    {zh:"我想挂号。",py:"Wǒ xiǎng guà hào.",es:"Quisiera registrarme para una consulta."},
+    {zh:"我有预约。",py:"Wǒ yǒu yùyuē.",es:"Tengo cita previa."},
+    {zh:"我没有医保卡，怎么办？",py:"Wǒ méiyǒu yībǎo kǎ, zěnme bàn?",es:"No tengo tarjeta sanitaria, ¿qué hago?"},
+    {zh:"我需要看哪个科？",py:"Wǒ xūyào kàn nǎge kē?",es:"¿A qué especialidad debo ir?"},
+    {zh:"请问现在要等多久？",py:"Qǐngwèn xiànzài yào děng duōjiǔ?",es:"Disculpe, ¿cuánto tiempo hay que esperar?"},
+    {zh:"我是外国人，需要翻译吗？",py:"Wǒ shì wàiguórén, xūyào fānyì ma?",es:"Soy extranjero, ¿necesito un intérprete?"},
+  ]},
+  { tit:"🩺 Explicar síntomas al médico", items:[
+    {zh:"我哪里不舒服。",py:"Wǒ nǎlǐ bù shūfu.",es:"Me encuentro mal."},
+    {zh:"我头痛、发烧、全身无力。",py:"Wǒ tóutòng, fāshāo, quánshēn wúlì.",es:"Tengo dolor de cabeza, fiebre y me siento sin fuerzas."},
+    {zh:"我肚子痛，已经两天了。",py:"Wǒ dùzi tòng, yǐjīng liǎng tiān le.",es:"Llevo dos días con dolor de barriga."},
+    {zh:"我呼吸困难。",py:"Wǒ hūxī kùnnan.",es:"Tengo dificultad para respirar."},
+    {zh:"这里一碰就很疼。",py:"Zhèlǐ yī pèng jiù hěn téng.",es:"Duele mucho al tocarlo aquí."},
+    {zh:"我对青霉素过敏。",py:"Wǒ duì qīngméisù guòmǐn.",es:"Soy alérgico a la penicilina."},
+    {zh:"我最近睡眠很差。",py:"Wǒ zuìjìn shuìmián hěn chà.",es:"Últimamente duermo muy mal."},
+    {zh:"我有高血压，正在吃药。",py:"Wǒ yǒu gāo xuèyā, zhèngzài chī yào.",es:"Tengo la tensión alta y estoy tomando medicación."},
+    {zh:"我怀孕了，大概八周。",py:"Wǒ huáiyùn le, dàgài bā zhōu.",es:"Estoy embarazada, aproximadamente ocho semanas."},
+  ]},
+  { tit:"💊 Instrucciones de medicación", items:[
+    {zh:"这个药怎么吃？",py:"Zhège yào zěnme chī?",es:"¿Cómo se toma este medicamento?"},
+    {zh:"一天吃几次，每次几片？",py:"Yītiān chī jǐ cì, měi cì jǐ piàn?",es:"¿Cuántas veces al día y cuántas pastillas cada vez?"},
+    {zh:"饭前还是饭后服用？",py:"Fàn qián háishi fàn hòu fúyòng?",es:"¿Se toma antes o después de las comidas?"},
+    {zh:"这个药有什么副作用？",py:"Zhège yào yǒu shénme fùzuòyòng?",es:"¿Qué efectos secundarios tiene?"},
+    {zh:"这个药能和酒一起喝吗？",py:"Zhège yào néng hé jiǔ yīqǐ hē ma?",es:"¿Se puede tomar con alcohol?"},
+    {zh:"药膏怎么涂？涂多厚？",py:"Yào gāo zěnme tú? Tú duō hòu?",es:"¿Cómo se aplica la pomada? ¿Qué grosor?"},
+    {zh:"这个贴剂贴多久换一次？",py:"Zhège tiējì tiē duōjiǔ huàn yīcì?",es:"¿Cada cuánto hay que cambiar el parche?"},
+    {zh:"需要完成整个疗程吗？",py:"Xūyào wánchéng zhěnggè liáochéng ma?",es:"¿Hay que completar todo el tratamiento?"},
+  ]},
+  { tit:"🔬 Análisis y pruebas", items:[
+    {zh:"我需要抽血吗？",py:"Wǒ xūyào chōu xuè ma?",es:"¿Necesito hacerme un análisis de sangre?"},
+    {zh:"做检查之前需要空腹吗？",py:"Zuò jiǎnchá zhīqián xūyào kōngfù ma?",es:"¿Hay que estar en ayunas antes de la prueba?"},
+    {zh:"什么时候能拿到结果？",py:"Shénme shíhou néng ná dào jiéguǒ?",es:"¿Cuándo estarán listos los resultados?"},
+    {zh:"请给我开一张化验单。",py:"Qǐng gěi wǒ kāi yīzhāng huàyàndān.",es:"Por favor, emítame un volante para el laboratorio."},
+    {zh:"检查结果正常吗？",py:"Jiǎnchá jiéguǒ zhèngcháng ma?",es:"¿Son normales los resultados?"},
+  ]},
+  { tit:"🏨 Ingreso y urgencias", items:[
+    {zh:"我需要住院吗？",py:"Wǒ xūyào zhùyuàn ma?",es:"¿Necesito ingresar en el hospital?"},
+    {zh:"急诊室在哪里？",py:"Jízhěn shì zài nǎlǐ?",es:"¿Dónde está urgencias?"},
+    {zh:"请叫救护车！",py:"Qǐng jiào jiùhù chē!",es:"¡Llame a una ambulancia!"},
+    {zh:"我胸口很痛，喘不过气。",py:"Wǒ xiōngkǒu hěn tòng, chuǎn bùguò qì.",es:"Me duele mucho el pecho y no puedo respirar bien."},
+    {zh:"请帮我联系家属。",py:"Qǐng bāng wǒ liánxì jiāshǔ.",es:"Por favor ayúdeme a contactar con mi familia."},
+    {zh:"我需要一份住院证明。",py:"Wǒ xūyào yī fèn zhùyuàn zhèngmíng.",es:"Necesito un certificado de ingreso hospitalario."},
+  ]},
+  { tit:"📋 Frases del médico — comprensión", items:[
+    {zh:"你哪里不舒服？",py:"Nǐ nǎlǐ bù shūfu?",es:"¿Qué le pasa? ¿Dónde le duele?"},
+    {zh:"从什么时候开始的？",py:"Cóng shénme shíhou kāishǐ de?",es:"¿Desde cuándo tiene estos síntomas?"},
+    {zh:"之前有没有做过手术？",py:"Zhīqián yǒu méiyǒu zuòguò shǒushù?",es:"¿Ha tenido alguna operación anteriormente?"},
+    {zh:"你现在在吃什么药？",py:"Nǐ xiànzài zài chī shénme yào?",es:"¿Qué medicamentos está tomando ahora?"},
+    {zh:"请脱下上衣，躺在诊床上。",py:"Qǐng tuō xià shàngyī, tǎng zài zhěnchuáng shàng.",es:"Por favor quítese la camisa y túmbese en la camilla."},
+    {zh:"深呼吸，不要动。",py:"Shēn hūxī, bùyào dòng.",es:"Respire hondo, no se mueva."},
+    {zh:"这里按压会痛吗？",py:"Zhèlǐ àn yā huì tòng ma?",es:"¿Le duele cuando presiono aquí?"},
+    {zh:"我给你开三天的药，先观察。",py:"Wǒ gěi nǐ kāi sān tiān de yào, xiān guānchá.",es:"Le receto medicación para tres días, observaremos."},
+    {zh:"下周来复诊。",py:"Xià zhōu lái fùzhěn.",es:"Vuelva a revisión la semana que viene."},
+    {zh:"情况不严重，不用担心。",py:"Qíngkuàng bù yánzhòng, bùyòng dānxīn.",es:"No es nada grave, no se preocupe."},
+  ]},
+];
+
+/* =============================================
+   STATE
+============================================= */
+var mode = 'grid';
+var cat  = 'Todas';
+var fv   = VOCAB.slice();   // filtered vocab
+var scores = {};            // {zh: 'h'|'m'|'e'}
+var fcQ  = [], fcI = 0;     // flashcard queue + index
+var revealed = false;
+var qAns = false, qItem = null, qOpts = [];
+var qC=0, qW=0, qT=0;
+var CATS = ['Todas'].concat([...new Set(VOCAB.map(function(v){return v.cat;}))]);
+
+/* =============================================
+   AUDIO — robust cross-platform
+============================================= */
+/* ── AUDIO ─────────────────────────────────── */
+var _keepAlive = null;
+
+function _startKeepAlive(){
+  if(_keepAlive) clearInterval(_keepAlive);
+  _keepAlive = setInterval(function(){
+    if(window.speechSynthesis.speaking){
+      window.speechSynthesis.pause();
+      window.speechSynthesis.resume();
+    } else {
+      clearInterval(_keepAlive); _keepAlive = null;
+    }
+  }, 10000);
+}
+
+function speak(txt){
+  if(!window.speechSynthesis || !txt) return;
+  if(_keepAlive){ clearInterval(_keepAlive); _keepAlive = null; }
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(txt);
+  u.lang   = 'zh-CN';
+  u.rate   = 0.75;
+  u.pitch  = 1;
+  u.volume = 1;
+  // NO asignamos u.voice — igual que en el test que funciona
+  u.onstart = _startKeepAlive;
+  u.onend   = function(){ if(_keepAlive){ clearInterval(_keepAlive); _keepAlive=null; } };
+  u.onerror = function(){ if(_keepAlive){ clearInterval(_keepAlive); _keepAlive=null; } };
+  window.speechSynthesis.speak(u);
+}
+
+/* =============================================
+   INIT
+============================================= */
+document.addEventListener('DOMContentLoaded', function(){
+  // Audio banner — primer toque desbloquea speechSynthesis en iOS
+  var ban = document.getElementById('audioBanner');
+  ban.classList.add('show');
+  ban.addEventListener('click', function(){
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance('你好');
+    u.lang='zh-CN'; u.volume=0.01; u.rate=0.8;
+    window.speechSynthesis.speak(u);
+    ban.style.display='none';
+  });
+
+  // FAB
+  window.addEventListener('scroll', function(){
+    document.getElementById('fab').classList.toggle('on', window.scrollY>300);
+  });
+  document.getElementById('fab').addEventListener('click', function(){
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  // Nav buttons
+  document.getElementById('nGrid').addEventListener('click',  function(){ setMode('grid'); });
+  document.getElementById('nFlash').addEventListener('click', function(){ setMode('flash'); });
+  document.getElementById('nQuiz').addEventListener('click',  function(){ setMode('quiz'); });
+  document.getElementById('nFrases').addEventListener('click',function(){ setMode('frases'); });
+
+  // Flashcard buttons
+  document.getElementById('fcCard').addEventListener('click', fcReveal);
+  document.getElementById('fcSnd').addEventListener('click', function(e){ e.stopPropagation(); if(fcQ.length) speak(fcQ[fcI].zh); });
+  document.getElementById('fcExSnd').addEventListener('click', function(e){ e.stopPropagation(); if(fcQ.length) speak(fcQ[fcI].ex.split('\n')[0]); });
+  document.getElementById('scH').addEventListener('click', function(){ fcScore('h'); });
+  document.getElementById('scM').addEventListener('click', function(){ fcScore('m'); });
+  document.getElementById('scE').addEventListener('click', function(){ fcScore('e'); });
+  document.getElementById('fcPrv').addEventListener('click', function(){ fcI = (fcI>0?fcI-1:fcQ.length-1); fcRender(); });
+  document.getElementById('fcNxt').addEventListener('click', function(){ fcI = (fcI<fcQ.length-1?fcI+1:0); fcRender(); });
+  document.getElementById('fcShu').addEventListener('click', function(){ fcQ=fv.slice().sort(function(){return Math.random()-.5;}); fcI=0; fcRender(); });
+
+  // Quiz next
+  document.getElementById('qNxt').addEventListener('click', qNext);
+
+  // Search
+  document.getElementById('srchIn').addEventListener('input', refilter);
+
+  // Build cats
+  buildCats();
+  refilter();
+  document.getElementById('hN').textContent = VOCAB.length + ' términos · ' + (CATS.length-1) + ' categorías';
+  setMode('grid');
+});
+
+/* =============================================
+   MODE
+============================================= */
+function setMode(m){
+  mode = m;
+  // nav highlight
+  ['nGrid','nFlash','nQuiz','nFrases'].forEach(function(id){
+    document.getElementById(id).classList.remove('on');
+  });
+  var map = {grid:'nGrid',flash:'nFlash',quiz:'nQuiz',frases:'nFrases'};
+  if(map[m]) document.getElementById(map[m]).classList.add('on');
+
+  // show/hide views
+  var vGrid   = document.getElementById('vGrid');
+  var vFlash  = document.getElementById('vFlash');
+  var vQuiz   = document.getElementById('vQuiz');
+  var vFrases = document.getElementById('vFrases');
+  var fz      = document.getElementById('filterZone');
+
+  // reset all
+  vGrid.className   = '';
+  vFlash.className  = 'view';
+  vQuiz.className   = 'view';
+  vFrases.className = 'view';
+
+  if(m==='grid'){
+    vGrid.className = 'on';
+    fz.style.display = '';
+    renderGrid();
+  } else if(m==='flash'){
+    vFlash.className = 'view on';
+    fz.style.display = '';
+    fcQ = fv.slice(); fcI = 0;
+    fcRender();
+  } else if(m==='quiz'){
+    vQuiz.className = 'view on';
+    fz.style.display = '';
+    qC=0; qW=0; qT=0; qAns=false;
+    updQScore();
+    qNext();
+  } else if(m==='frases'){
+    vFrases.className = 'view on';
+    fz.style.display = 'none';
+    renderFrases();
+  }
+}
+
+/* =============================================
+   CATS + FILTER
+============================================= */
+function buildCats(){
+  var bar = document.getElementById('catBar');
+  bar.innerHTML = '';
+  CATS.forEach(function(c){
+    var b = document.createElement('button');
+    b.className = 'cbtn' + (c==='Todas'?' on':'');
+    b.textContent = c;
+    b.addEventListener('click', function(){
+      cat = c;
+      document.querySelectorAll('.cbtn').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      refilter();
+    });
+    bar.appendChild(b);
+  });
+}
+function refilter(){
+  var q = document.getElementById('srchIn').value.toLowerCase().trim();
+  fv = VOCAB.filter(function(v){
+    var mc = (cat==='Todas' || v.cat===cat);
+    var mq = (!q || v.zh.includes(q) || v.py.toLowerCase().includes(q) || v.es.toLowerCase().includes(q));
+    return mc && mq;
+  });
+  document.getElementById('stN').textContent = fv.length;
+  document.getElementById('stE').textContent = Object.values(scores).filter(function(s){return s==='e';}).length;
+  document.getElementById('stH').textContent = Object.values(scores).filter(function(s){return s==='h';}).length;
+  if(mode==='grid') renderGrid();
+}
+
+/* =============================================
+   GRID
+============================================= */
+function renderGrid(){
+  var g = document.getElementById('vGrid');
+  if(!fv.length){ g.innerHTML='<div class="empty">🔍 No se encontraron términos.</div>'; return; }
+  var html = '';
+  fv.forEach(function(v, i){
+    var sc = scores[v.zh];
+    var bl = sc==='e'?'4px solid var(--teal)': sc==='h'?'4px solid var(--rose)':'4px solid transparent';
+    // Extraer solo la línea china del ejemplo (primera línea)
+    var exLines = v.ex.split('\n');
+    var exZh = exLines[0] || '';
+    var exPy = exLines[1] || '';
+    var exEs = exLines[2] || '';
+    html += '<div class="vc" id="gc'+i+'" style="animation-delay:'+Math.min(i*.025,.5)+'s;border-left:'+bl+'">' +
+      '<div class="vc-top"></div>' +
+      '<div class="vc-cat">'+v.cat+'</div>' +
+      '<div class="vc-zh">'+v.zh+'</div>' +
+      '<div class="vc-py">'+v.py+'</div>' +
+      '<div class="vc-es">'+v.es+'</div>' +
+      '<div class="vc-ex">'+
+        '<div class="ex-zh">'+exZh+'</div>'+
+        '<div class="ex-py">'+exPy+'</div>'+
+        '<div class="ex-es">'+exEs+'</div>'+
+        '<button class="ex-snd" data-ex="'+i+'">'+
+          '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'+
+          ' Escuchar frase</button>'+
+      '</div>' +
+      '<div class="vc-row">' +
+        '<button class="pbtn" data-gi="'+i+'">'+
+          '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'+
+          ' Escuchar palabra</button>' +
+        '<button class="xbtn" data-xi="'+i+'">▾</button>' +
+      '</div>' +
+    '</div>';
+  });
+  g.innerHTML = html;
+  g.onclick = function(e){
+    var pb  = e.target.closest('.pbtn');
+    var xb  = e.target.closest('.xbtn');
+    var exb = e.target.closest('.ex-snd');
+    if(pb){  var gi=parseInt(pb.dataset.gi);   speak(fv[gi].zh); }
+    if(exb){ var ei=parseInt(exb.dataset.ex);  speak(fv[ei].ex.split('\n')[0]); }
+    if(xb){  var xi=parseInt(xb.dataset.xi);   document.getElementById('gc'+xi).classList.toggle('open'); }
+  };
+}
+
+/* =============================================
+   FLASHCARD
+============================================= */
+function fcRender(){
+  if(!fcQ.length) return;
+  revealed = false;
+  var v = fcQ[fcI];
+  // Reset display
+  document.getElementById('fcAns').style.display  = 'none';
+  document.getElementById('fcHint').style.display = 'block';
+  document.getElementById('scRow').style.display  = 'none';
+  // Fill data
+  document.getElementById('fcCat').textContent = v.cat;
+  document.getElementById('fcN').textContent   = (fcI+1)+' / '+fcQ.length;
+  document.getElementById('fcZh').textContent  = v.zh;
+  document.getElementById('fcPy').textContent  = v.py;
+  document.getElementById('fcEs').textContent  = v.es;
+  var exLines = v.ex.split('\n');
+  document.getElementById('fcEx').innerHTML =
+    '<div class="ex-zh">'+(exLines[0]||'')+'</div>'+
+    '<div class="ex-py">'+(exLines[1]||'')+'</div>'+
+    '<div class="ex-es">'+(exLines[2]||'')+'</div>';
+  // Progress
+  var pct = Math.round(fcI/fcQ.length*100);
+  document.getElementById('fpFill').style.width = pct+'%';
+  document.getElementById('fpLbl').textContent  = 'Tarjeta '+(fcI+1)+' de '+fcQ.length;
+  document.getElementById('fpPct').textContent  = pct+'%';
+}
+function fcReveal(){
+  if(revealed) return;
+  revealed = true;
+  document.getElementById('fcAns').style.display  = 'block';
+  document.getElementById('fcHint').style.display = 'none';
+  document.getElementById('scRow').style.display  = 'flex';
+  if(fcQ.length) speak(fcQ[fcI].zh);
+}
+function fcScore(sc){
+  if(!fcQ.length) return;
+  scores[fcQ[fcI].zh] = sc;
+  document.getElementById('stE').textContent = Object.values(scores).filter(function(s){return s==='e';}).length;
+  document.getElementById('stH').textContent = Object.values(scores).filter(function(s){return s==='h';}).length;
+  fcI = (fcI<fcQ.length-1 ? fcI+1 : 0);
+  fcRender();
+}
+
+/* =============================================
+   QUIZ
+============================================= */
+function qNext(){
+  qAns = false;
+  document.getElementById('qFb').style.display  = 'none';
+  document.getElementById('qNxt').style.display = 'none';
+  var pool = fv.length>=4 ? fv : VOCAB;
+  qItem = pool[Math.floor(Math.random()*pool.length)];
+  document.getElementById('qZh').textContent = qItem.zh;
+  document.getElementById('qPy').textContent = qItem.py;
+  speak(qItem.zh);
+  var wrongs = pool.filter(function(v){return v.zh!==qItem.zh;})
+                   .sort(function(){return Math.random()-.5;}).slice(0,3);
+  qOpts = wrongs.concat([qItem]).sort(function(){return Math.random()-.5;});
+  var c = document.getElementById('qOpts');
+  c.innerHTML = '';
+  qOpts.forEach(function(o, i){
+    var b = document.createElement('button');
+    b.className = 'qopt';
+    b.textContent = o.es;
+    b.addEventListener('click', function(){ qAnswer(i); });
+    c.appendChild(b);
+  });
+}
+function qAnswer(idx){
+  if(qAns) return;
+  qAns = true; qT++;
+  var correct = qOpts[idx].zh === qItem.zh;
+  if(correct) qC++; else qW++;
+  updQScore();
+  var btns = document.querySelectorAll('.qopt');
+  btns.forEach(function(b, i){
+    b.disabled = true;
+    if(qOpts[i].zh===qItem.zh) b.classList.add('ok');
+    else if(i===idx && !correct) b.classList.add('no');
+  });
+  var fb = document.getElementById('qFb');
+  fb.className = 'q-fb '+(correct?'ok':'no');
+  fb.textContent = correct ? '✅ ¡Correcto!' : '❌ Era: '+qItem.es;
+  fb.style.display = 'block';
+  document.getElementById('qNxt').style.display = 'block';
+}
+function updQScore(){
+  document.getElementById('qC').textContent = qC;
+  document.getElementById('qW').textContent = qW;
+  document.getElementById('qT').textContent = qT;
+}
+
+/* =============================================
+   FRASES
+============================================= */
+function renderFrases(){
+  var c = document.getElementById('vFrases');
+  // Build flat list for delegation
+  var all = [];
+  var html = '';
+  FRASES.forEach(function(sec, si){
+    html += '<div class="fs-sec"><div class="fs-tit">'+sec.tit+'</div>';
+    sec.items.forEach(function(f, fi){
+      var idx = all.length;
+      all.push(f.zh);
+      html += '<div class="fcard" style="animation-delay:'+(fi*.03)+'s">' +
+        '<div class="f-zh">'+f.zh+'</div>' +
+        '<div class="f-py">'+f.py+'</div>' +
+        '<div class="f-es">'+f.es+'</div>' +
+        '<button class="fpbtn" data-fi="'+idx+'">' +
+          '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>' +
+          ' Escuchar</button>' +
+      '</div>';
+    });
+    html += '</div>';
+  });
+  c.innerHTML = html;
+  c.onclick = function(e){
+    var b = e.target.closest('.fpbtn');
+    if(!b) return;
+    var fi = parseInt(b.getAttribute('data-fi'), 10);
+    if(all[fi]) speak(all[fi]);
+  };
+}
+</script>
+</body>
+</html>
